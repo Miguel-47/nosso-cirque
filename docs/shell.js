@@ -53,15 +53,16 @@
   function buildGarden() {
     seed = 517;
     document.querySelectorAll('.layer').forEach((l) => (l.textContent = ''));
-    const layer = (cls) => { const host = $('.layer.' + cls), w = host.clientWidth, h = host.clientHeight; const s = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }); host.appendChild(s); return { s, w, h, defs: svgEl('defs', {}, s) }; };
+    const layer = (cls) => { const host = $('.layer.' + cls), w = host.clientWidth, h = host.clientHeight; const s = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }); const box = document.createElement('div'); box.className = 'sv'; box.appendChild(s); host.appendChild(box); return { s, box, w, h, defs: svgEl('defs', {}, s) }; };
     const portrait = innerHeight > innerWidth;
 
     /* far: soft, cool, out of focus */
     {
-      const { s, w, h, defs } = layer('far');
+      const { s, box, w, h, defs } = layer('far');
       svgEl('filter', { id: 'bf', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs).appendChild(svgEl('feGaussianBlur', { stdDeviation: portrait ? 2.2 : 3 }));
       grad(defs, 'gf', [[0, '#21452D'], [1, '#0A1810']]);
-      const g = svgEl('g', { filter: 'url(#bf)', class: 'sway slow' }, s);
+      box.classList.add('sway', 'slow');
+      const g = svgEl('g', { filter: 'url(#bf)' }, s);
       const n = Math.round(w / 26);
       for (let i = 0; i < n; i++) {
         const x = R(-.02, 1.02) * w, hh = h * R(.22, .58) * (Math.abs(x / w - .5) < .16 ? .55 : 1);
@@ -77,11 +78,12 @@
 
     /* mid: crisp grass, rim lit by the egg */
     {
-      const { s, w, h, defs } = layer('mid');
+      const { s, box, w, h, defs } = layer('mid');
       grad(defs, 'gm', [[0, '#2D5A36'], [.6, '#122A19'], [1, '#07130B']]);
       grad(defs, 'gr', [[0, '#FFD98A', .5], [.5, '#FFD98A', 0]]);
       defs.insertAdjacentHTML('beforeend', `<g id="cricket" fill="#0A140C"><path d="M-22 0C-18-7-4-9 10-6C16-5 20-2 20 1C14 4-6 5-22 0Z"/><circle cx="20" cy="-1" r="4.5"/><path d="M22-4Q34-22 46-26M21-3Q36-14 50-12" stroke="#0A140C" stroke-width=".8" fill="none"/><path d="M-6-4Q-14-20-24-16L-30 4" stroke="#0A140C" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M4 3 0 10M12 3 14 10" stroke="#0A140C" stroke-width="1.2"/><path d="M-20-3C-12-8 0-8 12-6" stroke="#4E7A40" stroke-width=".8" fill="none" opacity=".6"/></g><g id="beetle"><ellipse rx="7" ry="9.5" fill="#0C160E"/><path d="M0-9V9" stroke="#3E6A3A" stroke-width=".7"/><ellipse cx="-2.6" cy="-3" rx="1.6" ry="3" fill="#6FA45A" opacity=".35"/><circle cy="-11" r="3.4" fill="#0C160E"/><path d="M-6-4-11-7M6-4 11-7M-7 2-12 3M7 2 12 3M-6 7-10 11M6 7 10 11M-2-13-5-18M2-13 5-18" stroke="#0C160E" stroke-width="1"/></g>`);
-      const g = svgEl('g', { class: 'sway' }, s);
+      box.classList.add('sway');
+      const g = svgEl('g', {}, s);
       const n = Math.round(w / 18);
       for (let i = 0; i < n; i++) {
         const x = R(-.02, 1.02) * w, c = Math.abs(x / w - .5), hh = h * R(.1, .3) * (c < .14 ? .45 : 1);
@@ -98,7 +100,7 @@
 
     /* a cricket on a blade of grass, and a beetle climbing a stem: the garden is inhabited */
     {
-      const host = $('.layer.mid svg'), w = host.viewBox.baseVal.width, h = host.viewBox.baseVal.height, g = host.querySelector('.sway');
+      const host = $('.layer.mid svg'), w = host.viewBox.baseVal.width, h = host.viewBox.baseVal.height, g = host.lastElementChild;
       const x = w * (portrait ? .2 : .26), y = h * (portrait ? .83 : .8);
       svgEl('path', { d: `M${f1(x - 30)} ${h}Q${f1(x - 14)} ${f1(y + 40)} ${f1(x + 30)} ${f1(y + 6)}Q${f1(x - 6)} ${f1(y + 46)} ${f1(x - 18)} ${h}Z`, fill: '#16301C' }, g);
       svgEl('use', { href: '#cricket', transform: `translate(${f1(x + 6)} ${f1(y + 14)}) rotate(-34) scale(${portrait ? .9 : 1.1})` }, g);
@@ -108,8 +110,9 @@
 
     /* top: ferns hanging into the frame */
     {
-      const { s, w, h } = layer('top');
-      const g = svgEl('g', { class: 'hang' }, s);
+      const { s, box, w, h } = layer('top');
+      box.classList.add('hang');
+      const g = svgEl('g', {}, s);
       const L = Math.min(w, h) * (portrait ? .62 : .48);
       frond(g, w * -.02, h * .02, L, .55, 1, '#0B1C11');
       frond(g, w * .14, h * -.01, L * .7, 1.1, .8, '#0E2214', 22);

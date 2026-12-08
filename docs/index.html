@@ -29,7 +29,7 @@
   <div class="rays" aria-hidden="true"></div>
   <div class="nest" aria-hidden="true"></div>
   <button class="egg" id="egg" type="button" disabled tabindex="-1" aria-hidden="true">
-    <svg viewBox="0 0 200 260" aria-hidden="true" focusable="false">
+    <svg class="eg-intact" viewBox="0 0 200 260" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="eg-base" cx="36%" cy="28%" r="82%">
           <stop offset="0" stop-color="#FFFDF7"/>
@@ -50,10 +50,7 @@
           <stop offset=".84" stop-color="#B9A4FF" stop-opacity="0"/>
         </linearGradient>
         <filter id="eg-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-        <filter id="eg-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
         <clipPath id="eg-clip"><path d="M100 6C151 6 190 93 190 161C190 221 151 254 100 254C49 254 10 221 10 161C10 93 49 6 100 6Z"/></clipPath>
-        <clipPath id="eg-top"><path d="M0 0H200V124L188 124 168 110 150 126 134 108 116 128 98 104 80 126 62 108 46 128 30 110 12 124 0 124Z"/></clipPath>
-        <clipPath id="eg-bot"><path d="M0 124 12 124 30 110 46 128 62 108 80 126 98 104 116 128 134 108 150 126 168 110 188 124 200 124V260H0Z"/></clipPath>
         <g id="eg-art">
           <g clip-path="url(#eg-clip)">
             <rect width="200" height="260" fill="url(#eg-base)"/>
@@ -65,22 +62,7 @@
         </g>
       </defs>
       <ellipse class="eg-shadow" cx="100" cy="252" rx="70" ry="9" fill="#000" opacity=".55" filter="url(#eg-soft)"/>
-      <g class="eg-bot"><use href="#eg-art" clip-path="url(#eg-bot)"/><path class="eg-cup" d="M14 124 30 112 46 128 62 110 80 126 98 106 116 128 134 110 150 126 168 112 186 124C176 134 140 142 100 142S24 134 14 124Z" fill="#FFD27A"/></g>
-      <g class="eg-top"><use href="#eg-art" clip-path="url(#eg-top)"/></g>
-      <g class="eg-cracks" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <g filter="url(#eg-glow)" stroke="#FFC24D" stroke-width="7" opacity=".9">
-          <path class="ck ck-l" pathLength="1" d="M98 104 80 126 62 108 46 128 30 110 12 124"/>
-          <path class="ck ck-r" pathLength="1" d="M98 104 116 128 134 108 150 126 168 110 188 124"/>
-          <path class="ck ck-b" pathLength="1" d="M98 104 91 89 99 77 92 61"/>
-          <path class="ck ck-c" pathLength="1" d="M62 108 55 93 63 82"/>
-        </g>
-        <g stroke="#FFF4D6" stroke-width="1.8">
-          <path class="ck ck-l" pathLength="1" d="M98 104 80 126 62 108 46 128 30 110 12 124"/>
-          <path class="ck ck-r" pathLength="1" d="M98 104 116 128 134 108 150 126 168 110 188 124"/>
-          <path class="ck ck-b" pathLength="1" d="M98 104 91 89 99 77 92 61"/>
-          <path class="ck ck-c" pathLength="1" d="M62 108 55 93 63 82"/>
-        </g>
-      </g>
+      <g class="eg-whole"><use href="#eg-art"/><g class="eg-lines"></g></g>
     </svg>
   </button>
   <div class="nest-front" aria-hidden="true"></div>

@@ -14,7 +14,7 @@ export function start(api) {
   title.parentNode.setAttribute('aria-label', title.textContent);
   title.outerHTML = [...title.textContent].map((c, i) => `<span class="l" aria-hidden="true" style="transition-delay:${(1.1 + i * .16).toFixed(2)}s">${c}</span>`).join('');
   $('#g-map').href = MAP;
-  buildFlower(); paintWings();
+  buildShell(); buildFlower(); paintWings();
 
   const msg = $('#g-msg'), msgText = $('#g-msg-text'), next = $('#g-next'), rev = $('#g-reveal'), scroll = $('#g-scroll');
   const open = $('#g-open');
@@ -146,7 +146,9 @@ export function start(api) {
     rev.classList.remove('in', 'lift', 'shine', 'after'); soundBtn.classList.remove('tuck');
     await wait(600);
     rev.hidden = true;
+    body.classList.add('egg-reset'); // the shell is whole again at once, not reassembled in flight
     body.classList.remove('night', 'lowered', 'hatched', 'crack-1', 'crack-2', 'crack-3');
+    requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('egg-reset')));
     $('.g-flash').classList.remove('go');
     msgText.classList.remove('in'); next.classList.remove('in');
     flies.swirl(null); flyHomeReset();
@@ -156,65 +158,205 @@ export function start(api) {
 
   /* scrolling into the details: the spotlight fades and the sound button steps aside */
   const soundBtn = document.getElementById('sound');
+  const beam = $('.g-beam');
+  let scrollQueued = false;
   scroll.addEventListener('scroll', () => {
-    const y = scroll.scrollTop;
-    rev.style.setProperty('--beam', Math.max(.25, 1 - y / (innerHeight * .7)).toFixed(2));
-    soundBtn.classList.toggle('tuck', y > 40);
+    if (scrollQueued) return; scrollQueued = true;
+    requestAnimationFrame(() => {
+      scrollQueued = false;
+      const y = scroll.scrollTop;
+      beam.style.setProperty('--beam', Math.max(.25, 1 - y / (innerHeight * .7)).toFixed(2));
+      soundBtn.classList.toggle('tuck', y > 40);
+    });
   }, { passive: true });
 
   act1();
 
+
+  /* ---- the shell breaks along real fractures: a cap, two shards and the cup, each its own GPU layer ---- */
+  function buildShell() {
+    let seed = 23; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const f = (n) => n.toFixed(2);
+    // silhouette half-width at height y, from the egg's outline (its right side is two cubic Béziers)
+    const bez = (p, t) => { const u = 1 - t; return u * u * u * p[0] + 3 * u * u * t * p[1] + 3 * u * t * t * p[2] + t * t * t * p[3]; };
+    const prof = [];
+    for (const [xs, ys] of [[[100, 151, 190, 190], [6, 6, 93, 161]], [[190, 190, 151, 100], [161, 221, 254, 254]]])
+      for (let i = 0; i <= 40; i++) prof.push([bez(ys, i / 40), bez(xs, i / 40) - 100]);
+    const half = (y) => { for (let i = 1; i < prof.length; i++) if (prof[i][0] >= y) { const [y0, r0] = prof[i - 1], [y1, r1] = prof[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0 || 1); } return 0; };
+    // cracks live on the curved surface (s = distance around, y = height) and are projected, seen a little from above
+    const Y0 = 106, RM = half(Y0), TILT = .17;
+    const proj = ([s, y]) => { const th = s / RM, r = half(y); return [100 + r * Math.sin(th), y + r * Math.cos(th) * TILT]; };
+    // a jagged fracture between two surface points (midpoint displacement)
+    function jag(a, b, rough = .32, depth = 3) {
+      if (!depth) return [a, b];
+      const dx = b[0] - a[0], dy = b[1] - a[1], k = (rnd() - .5) * rough;
+      const m = [(a[0] + b[0]) / 2 - dy * k, (a[1] + b[1]) / 2 + dx * k];
+      return [...jag(a, m, rough, depth - 1).slice(0, -1), ...jag(m, b, rough, depth - 1)];
+    }
+    const chain = (pts, rough, depth) => pts.slice(1).reduce((acc, p, i) => acc.concat(jag(pts[i], p, rough, depth).slice(acc.length ? 1 : 0)), []);
+    // the ring that will separate the cap, running right round the egg
+    const ringKeys = [];
+    for (let s = -Math.PI / 2 * RM; s <= Math.PI / 2 * RM + .1; s += 11) ringKeys.push([s, Y0 + (rnd() - .5) * 7]);
+    ringKeys[ringKeys.length - 1][0] = Math.PI / 2 * RM;
+    const ring = chain(ringKeys, .42, 2);
+    const near = (s0) => ring.reduce((bi, p, i) => (Math.abs(p[0] - s0) < Math.abs(ring[bi][0] - s0) ? i : bi), 0);
+    const sI = .3 * RM, I = ring[near(sI)];
+    // shard A sits above the ring at the point of impact, shard B below it
+    const a0 = near(sI - 15), a1 = near(sI + 13), b0 = near(sI - 7), b1 = near(sI + 18);
+    const branchA = chain([ring[a0], [sI - 4, Y0 - 17], [sI + 6, Y0 - 15], ring[a1]], .36, 2);
+    const branchB = chain([ring[b0], [sI + 3, Y0 + 14], ring[b1]], .36, 2);
+    // lines: tapered fractures [points, width at start, width at end, stage]
+    const lines = [];
+    const seg = (i0, i1) => ring.slice(Math.min(i0, i1), Math.max(i0, i1) + 1);
+    const n1a = near(sI - 26), n1b = near(sI + 24);
+    lines.push([seg(n1a, n1b), 1.1, 1.1, 1]);
+    lines.push([seg(n1a, 0).reverse(), 1.05, .35, 2]);
+    lines.push([seg(n1b, ring.length - 1), 1.05, .35, 2]);
+    lines.push([branchA, .8, .8, 2], [branchB, .75, .75, 2]);
+    // the point of impact: a little star of short fractures
+    for (const [ang, len] of [[-2.5, 13], [-1.35, 10], [-.2, 14], [1.2, 9], [2.3, 12]])
+      lines.push([jag(I, [I[0] + Math.cos(ang) * len, I[1] + Math.sin(ang) * len], .5, 2), .9, .12, 1]);
+    // dead-end fractures running off the ring, with forks
+    const twig = (s0, dir, len, stage, w = .7) => {
+      const p = ring[near(s0)], q = [p[0] + Math.cos(dir) * len, p[1] + Math.sin(dir) * len];
+      const pts = jag(p, q, .55, 3); lines.push([pts, w, .1, stage]);
+      const m = pts[pts.length >> 1], fd = dir + (rnd() < .5 ? -1 : 1) * (.5 + rnd() * .5);
+      lines.push([jag(m, [m[0] + Math.cos(fd) * len * .45, m[1] + Math.sin(fd) * len * .45], .5, 2), w * .6, .08, stage]);
+    };
+    twig(-52, -1.9, 20, 2); twig(-24, 1.4, 16, 2); twig(52, -1.25, 22, 2); twig(78, 1.75, 14, 2, .55);
+    twig(-78, -1.5, 15, 3, .55); twig(-8, -1.7, 24, 3); twig(-40, 1.9, 19, 3); twig(36, 1.2, 21, 3); twig(98, -1.8, 12, 3, .45);
+    // a fracture is a thin tapered sliver of surface, projected to the screen
+    function sliver([pts, w0, w1]) {
+      const n = pts.length, L = [], Rt = [];
+      pts.forEach((p, i) => {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+        const w = (w0 + (w1 - w0) * i / (n - 1)) * (.7 + rnd() * .6) / 2;
+        L.push(proj([p[0] - dy / d * w, p[1] + dx / d * w])); Rt.push(proj([p[0] + dy / d * w, p[1] - dx / d * w]));
+      });
+      return 'M' + [...L, ...Rt.reverse()].map((q) => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+    }
+    const lineSvg = (maxStage) => lines.filter((l) => l[3] <= maxStage).map((l) => {
+      const d = sliver(l);
+      // a pale lip below each fracture where the shell edge catches the light, then the dark fissure
+      return `<path class="eg-l s${l[3]}" d="${d}" transform="translate(.45 .55)" fill="#FFF8EA" opacity=".55"/><path class="eg-l s${l[3]}" d="${d}" fill="#3B2815" opacity=".82"/>`;
+    }).join('');
+    // outlines of the pieces, in screen space
+    const P = (arr) => arr.map(proj);
+    const line = (pts) => pts.map((q) => f(q[0]) + ' ' + f(q[1])).join('L');
+    const R0 = proj(ring[0]), RN = proj(ring[ring.length - 1]);
+    const capD = `M-20 -20H220V${f(RN[1])}L${line(P(ring.slice(a1).reverse()))}L${line(P(branchA.slice().reverse()))}L${line(P(ring.slice(0, a0 + 1).reverse()))}L-20 ${f(R0[1])}Z`;
+    const saD = `M${line(P(ring.slice(a0, a1 + 1)))}L${line(P(branchA.slice().reverse()))}Z`;
+    const botD = `M-20 ${f(R0[1])}L${line(P(ring.slice(0, b0 + 1)))}L${line(P(branchB))}L${line(P(ring.slice(b1)))}L220 ${f(RN[1])}V280H-20Z`;
+    const sbD = `M${line(P(ring.slice(b0, b1 + 1).reverse()))}L${line(P(branchB))}Z`;
+    // the far rim, seen once the cap is gone
+    const back = chain([[Math.PI / 2 * RM, Y0], [.9 * Math.PI * RM, Y0 + 3], [1.1 * Math.PI * RM, Y0 - 3], [1.5 * Math.PI * RM, Y0]], .3, 3);
+    const cupD = `M${line(P(back))}L${line(P(ring))}Z`;
+    const ox = (p) => f(proj(p)[0] / 2) + '%', oy = (p) => f(proj(p)[1] / 2.6) + '%';
+    const E = 'M100 6C151 6 190 93 190 161C190 221 151 254 100 254C49 254 10 221 10 161C10 93 49 6 100 6Z';
+    const piece = (cls, id, extra = '', style = '') =>
+      `<div class="eg-piece ${cls}"${style}><svg viewBox="0 0 200 260" aria-hidden="true"><g clip-path="url(#${id})"><use href="#eg-art"/>${extra}${lineSvg(3)}</g></svg></div>`;
+    const rim = `<path class="eg-rim" d="M${line(P(ring))}" fill="none" stroke="#FFF6E4" stroke-width="2.6"/>`;
+    const html = `<div class="eg-layers" aria-hidden="true">
+      <svg class="eg-in" viewBox="0 0 200 260"><defs>
+        <clipPath id="ec-cap"><path d="${capD}"/></clipPath><clipPath id="ec-sa"><path d="${saD}"/></clipPath>
+        <clipPath id="ec-bot"><path d="${botD}"/></clipPath><clipPath id="ec-sb"><path d="${sbD}"/></clipPath>
+        <radialGradient id="eg-glowin" cx="50%" cy="46%" r="56%"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFD98C"/><stop offset=".8" stop-color="#E0A250"/><stop offset="1" stop-color="#8A5418"/></radialGradient>
+        <radialGradient id="eg-cupin" gradientUnits="userSpaceOnUse" cx="100" cy="${f(proj(ring[ring.length >> 1])[1])}" r="92"><stop offset="0" stop-color="#FFF1C8"/><stop offset=".4" stop-color="#F6D08A"/><stop offset=".8" stop-color="#C7985A"/><stop offset="1" stop-color="#8C6538"/></radialGradient>
+      </defs>
+        <path class="eg-glow" d="${E}" transform="translate(100 140) scale(.97) translate(-100 -140)" fill="url(#eg-glowin)"/>
+        <g class="eg-cup"><path d="${cupD}" fill="url(#eg-cupin)"/><path d="M${line(P(back))}" fill="none" stroke="#6B4A28" stroke-width="2.4" opacity=".45"/><path d="M${line(P(back))}" fill="none" stroke="#FFF7E6" stroke-width="1.2"/></g>
+      </svg>
+      ${piece('eg-bot', 'ec-bot', rim)}
+      ${piece('eg-sb', 'ec-sb', rim, ` style="transform-origin:${ox(ring[b1])} ${oy(ring[b1])}"`)}
+      ${piece('eg-cap', 'ec-cap', '', ` style="transform-origin:${ox(ring[0])} ${oy(ring[0])}"`)}
+      ${piece('eg-sa', 'ec-sa', '', ` style="transform-origin:${ox(ring[a0])} ${oy(ring[a0])}"`)}
+    </div>`;
+    egg.insertAdjacentHTML('beforeend', html);
+    egg.querySelector('.eg-lines').innerHTML = lineSvg(1);
+  }
+
   /* ---------------- artwork ---------------- */
+  /* a hibiscus: five broad, overlapping, ruffled petals around a dark eye, and the long staminal column.
+     Every petal and the column is its own small layer, so the bloom and the sway run on the GPU. */
   function buildFlower() {
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const el = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
-    const svg = el('svg', { viewBox: '-215 -215 430 430' }); $('#g-flower').appendChild(svg);
-    const defs = el('defs', {}, svg);
-    const stops = (g, list) => list.forEach(([o, c, a = 1]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g));
-    // rings from the outside in: count, length, width, colours base -> tip; deep wine outside, warm coral at the heart
-    const rings = [
-      [13, 204, 50, ['#2A0310', '#6E0B2C', '#A3164A', '#C83A64']],
-      [12, 172, 47, ['#3A0516', '#8C1038', '#C4245A', '#E55A7E']],
-      [11, 140, 42, ['#4E0A1F', '#A8183F', '#DC3D66', '#F27A92']],
-      [9, 106, 34, ['#7A1530', '#C9324F', '#EE6A78', '#FFA9A0']],
-      [7, 72, 26, ['#A3283F', '#E05863', '#FF9C8C', '#FFD2B0']],
-    ];
-    rings.forEach(([, L, , c], i) => {
-      const g = el('linearGradient', { id: 'fp' + i, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: -L }, defs);
-      stops(g, [[0, c[0]], [.3, c[1]], [.75, c[2]], [1, c[3]]]);
-    });
-    // across the petal: one side turns away from the light, so each petal reads as cupped, not flat
-    const cup = el('linearGradient', { id: 'fcup', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
-    stops(cup, [[0, '#000', .42], [.45, '#000', 0], [.62, '#FFE6EC', .1], [1, '#000', .18]]);
-    const shade = el('radialGradient', { id: 'fsh' }, defs); stops(shade, [[0, '#000', .55], [.6, '#000', .35], [1, '#000', 0]]);
-    const rg = el('radialGradient', { id: 'fc', cx: '40%', cy: '38%' }, defs); stops(rg, [[0, '#FFF3C4'], [.5, '#E9B654'], [1, '#7E4A14']]);
-    const spin = el('g', { class: 'spin' }, svg);
-    const petal = (L, w, k) => // k skews the petal so no two are alike
-      `M0 0C${(w * .95).toFixed(1)} ${(-L * .12).toFixed(1)} ${(w * (1.1 + k)).toFixed(1)} ${(-L * .62).toFixed(1)} ${(w * (.34 + k * .5)).toFixed(1)} ${(-L * .93).toFixed(1)}Q${(w * k * .6).toFixed(1)} ${(-L * 1.03).toFixed(1)} ${(-w * (.36 - k * .5)).toFixed(1)} ${(-L * .92).toFixed(1)}C${(-w * (1.1 - k)).toFixed(1)} ${(-L * .6).toFixed(1)} ${(-w * .95).toFixed(1)} ${(-L * .12).toFixed(1)} 0 0Z`;
-    el('circle', { r: 214, fill: 'url(#fsh)', class: 'sh' }, spin);
-    rings.forEach(([n, L, w], ri) => {
-      const off = rnd() * 360;
-      if (ri) el('circle', { r: (L * 1.05).toFixed(0), fill: 'url(#fsh)', class: 'sh' }, spin); // the inner ring shades the one below it
-      for (let i = 0; i < n; i++) {
-        const a = off + i * 360 / n + (rnd() - .5) * 12, LL = L * (.88 + rnd() * .18), ww = w * (.86 + rnd() * .26), k = (rnd() - .5) * .5;
-        const g = el('g', { transform: `rotate(${a.toFixed(1)})` }, spin);
-        const p = el('g', { class: 'p' }, g);
-        p.style.transitionDelay = (ri * .28 + rnd() * .35).toFixed(2) + 's';
-        const d = petal(LL, ww, k);
-        el('path', { d, fill: `url(#fp${ri})` }, p);
-        el('path', { d, fill: 'url(#fcup)' }, p);
-        el('path', { d: `M0 -4Q${(ww * k * .3).toFixed(1)} ${(-LL * .5).toFixed(1)} ${(ww * k * .4).toFixed(1)} ${(-LL * .86).toFixed(1)}`, fill: 'none', stroke: '#FFD7DF', 'stroke-width': .7, opacity: .18 }, p);
-        el('path', { d, fill: 'none', stroke: '#FFC4D0', 'stroke-width': .6, opacity: .2 + ri * .05 }, p);
+    const f = (n) => n.toFixed(1), host = $('#g-flower');
+    const turn = document.createElement('div'); turn.className = 'spin'; host.appendChild(turn);
+    const L = 200, VB = 430; // petal length; the flower's box is VB units wide, centred on the eye
+    // smooth closed path through points (Catmull-Rom)
+    const smooth = (pts) => { let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (let i = 0; i < pts.length; i++) { const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length];
+        d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
+      return d + 'Z'; };
+    // one petal, pointing up from the eye at (0,0): a fan, narrow at the claw, broad and ruffled at the rim, a little lopsided
+    function petal(k) {
+      const aL = .74 + rnd() * .06, aR = .8 + rnd() * .08, pts = [[0, 4]], wav = 5 + rnd() * 2, ph = rnd() * 6;
+      for (let i = 1; i < 40; i++) {
+        const t = i / 40, phi = -aL + (aL + aR) * t, side = phi < 0 ? phi / aL : phi / aR;
+        let r = L * Math.pow(Math.cos(side * Math.PI / 2), .3) * (.97 + rnd() * .02);
+        r *= 1 + (.045 * Math.sin(phi * wav * 2.2 + ph) + .02 * Math.sin(phi * 23 + ph)) * Math.min(1, r / L * 1.4); // ruffled edge
+        pts.push([r * Math.sin(phi), -r * Math.cos(phi)]);
       }
-    });
-    const core = el('g', { class: 'core' }, spin);
-    el('circle', { r: 34, fill: '#000', opacity: .35 }, core);
-    for (let i = 0; i < 56; i++) {
-      const a = rnd() * Math.PI * 2, r = 18 + rnd() * 26, x = Math.cos(a) * r, y = Math.sin(a) * r, bx = Math.cos(a + .25) * r * .5, by = Math.sin(a + .25) * r * .5;
-      el('path', { d: `M0 0Q${bx.toFixed(1)} ${by.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`, fill: 'none', stroke: '#F7D27A', 'stroke-width': .8, opacity: .75 }, core);
-      el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (1.3 + rnd() * 1.5).toFixed(1), fill: rnd() < .3 ? '#FFF6D6' : '#F0C25C' }, core);
+      const out = smooth(pts);
+      let veins = '', folds = '';
+      for (let i = 0; i < 22; i++) { const phi = (-aL + (aL + aR) * (i + .5) / 22) * .97, r = L * (.8 + rnd() * .25), bend = (rnd() - .5) * .12;
+        veins += `M0 -8Q${f(Math.sin(phi * .7 + bend) * r * .5)} ${f(-Math.cos(phi * .7 + bend) * r * .5)} ${f(Math.sin(phi) * r)} ${f(-Math.cos(phi) * r)}`; }
+      for (const phi of [-aL * .55, -aL * .12, aR * .3, aR * .68]) { const r = L * 1.05; // soft folds that run out to the ruffles
+        folds += `M0 -20Q${f(Math.sin(phi * .8) * r * .5)} ${f(-Math.cos(phi * .8) * r * .5)} ${f(Math.sin(phi) * r)} ${f(-Math.cos(phi) * r)}`; }
+      const id = 'hp' + k;
+      return `<defs>
+        <radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${L}">
+          <stop offset="0" stop-color="#1A0109"/><stop offset=".14" stop-color="#360413"/><stop offset=".26" stop-color="#650A27"/>
+          <stop offset=".45" stop-color="#951339"/><stop offset=".7" stop-color="#BC2350"/><stop offset=".88" stop-color="#D8436C"/><stop offset="1" stop-color="#EE7F9A"/></radialGradient>
+        <clipPath id="${id}c"><path d="${out}"/></clipPath>
+        <linearGradient id="${id}x" gradientUnits="userSpaceOnUse" x1="${-L * .72}" y1="0" x2="${L * .8}" y2="0">
+          <stop offset="0" stop-color="#FFE3EA" stop-opacity=".16"/><stop offset=".38" stop-color="#FFE3EA" stop-opacity="0"/>
+          <stop offset=".72" stop-color="#14000A" stop-opacity=".12"/><stop offset="1" stop-color="#14000A" stop-opacity=".5"/></linearGradient>
+      </defs>
+      <path d="${out}" fill="url(#${id})"/><path d="${out}" fill="url(#${id}x)"/>
+      <g clip-path="url(#${id}c)">
+        <path d="${folds}" fill="none" stroke="#2A0210" stroke-width="7" opacity=".16"/><path d="${folds}" fill="none" stroke="#FFB3C6" stroke-width="2" opacity=".12" transform="translate(-3 0)"/>
+        <path d="${veins}" fill="none" stroke="#FFB8CA" stroke-width=".9" opacity=".22"/>
+        <path d="${veins}" fill="none" stroke="#2E0312" stroke-width=".6" opacity=".3" transform="translate(1.3 .4)"/>
+      </g>
+      <path d="${out}" fill="none" stroke="#FFC9D6" stroke-width="1.1" opacity=".4"/>`;
     }
-    el('circle', { r: 15, fill: 'url(#fc)' }, core);
+    const box = (cls, x0, y0, w, h, inner, angle, delay) => {
+      // place a layer whose (0,0) sits on the eye; it pivots there when it opens and when it turns
+      const el = document.createElement('div'); el.className = cls;
+      Object.assign(el.style, { left: (VB / 2 + x0) / VB * 100 + '%', top: (VB / 2 + y0) / VB * 100 + '%', width: w / VB * 100 + '%', height: h / VB * 100 + '%',
+        transformOrigin: `${-x0 / w * 100}% ${-y0 / h * 100}%`, transitionDelay: delay + 's' });
+      el.style.setProperty('--a', angle + 'deg');
+      el.innerHTML = `<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true">${inner}</svg>`;
+      turn.appendChild(el);
+    };
+    const start = -16; // the first petal points a little to the left of straight up
+    const petals = [0, 1, 2, 3, 4].map((k) => petal(k));
+    petals.forEach((svg, k) => box('hp', -L * .82, -L * 1.06, L * 1.64, L * 1.12, svg, start + k * 72 + (rnd() - .5) * 6, (.15 + k * .16).toFixed(2)));
+    // each petal laps over the next; the first also laps over the last, which needs its leading half once more on top
+    box('hp hq', -L * .82, -L * 1.06, L * .82, L * 1.12, petals[0].replace(/"hp0/g, '"hq0').replace(/#hp0/g, '#hq0'), 0, '.15');
+    turn.lastChild.style.setProperty('--a', turn.children[0].style.getPropertyValue('--a'));
+    // the dark eye where the petals meet
+    box('hc', -40, -40, 80, 80, `<defs><radialGradient id="heye"><stop offset="0" stop-color="#12010A"/><stop offset=".55" stop-color="#2A0312" stop-opacity=".9"/><stop offset="1" stop-color="#4A0A20" stop-opacity="0"/></radialGradient></defs><circle r="40" fill="url(#heye)"/>`, 0, '.9');
+    // the staminal column: a slender tube leaning out of the flower, ringed with pollen-gold anthers, tipped with five red stigmas
+    const C = 190, tube = [], N = 24;
+    for (let i = 0; i <= N; i++) { const t = i / N; tube.push([Math.sin(t * 2.6) * 7 - t * 4, -C * t]); }
+    const side = (sgn) => tube.map(([x, y], i) => [x + sgn * (4.2 - 2 * i / N), y]);
+    const tubeD = 'M' + [...side(1), ...side(-1).reverse()].map((q) => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+    let anth = '';
+    for (let i = 0; i < 34; i++) {
+      const t = .46 + rnd() * .44, j = Math.round(t * N), [x, y] = tube[j], a = (rnd() < .5 ? -1 : 1) * (.4 + rnd() * 1.1) - Math.PI / 2, l = 5 + rnd() * 7;
+      const ax = x + Math.cos(a) * l, ay = y + Math.sin(a) * l;
+      anth += `<path d="M${f(x)} ${f(y)}Q${f(x + Math.cos(a) * l * .4)} ${f(y + Math.sin(a) * l * .7)} ${f(ax)} ${f(ay)}" stroke="#F3C2CC" stroke-width=".7" fill="none"/>`
+        + `<ellipse cx="${f(ax)}" cy="${f(ay)}" rx="2.6" ry="1.7" transform="rotate(${f(rnd() * 180)} ${f(ax)} ${f(ay)})" fill="${rnd() < .35 ? '#FFE9A6' : '#F2B83A'}"/>`;
+    }
+    const [tx, ty] = tube[N];
+    let stig = '';
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * .42, sx = tx + Math.cos(a) * 11, sy = ty + Math.sin(a) * 11;
+      stig += `<path d="M${f(tx)} ${f(ty)}Q${f(tx + Math.cos(a) * 5)} ${f(ty + Math.sin(a) * 7)} ${f(sx)} ${f(sy)}" stroke="#C21E44" stroke-width="1.4" fill="none"/>`
+        + `<circle cx="${f(sx)}" cy="${f(sy)}" r="3.6" fill="#A80F31"/><circle cx="${f(sx - .9)}" cy="${f(sy - .9)}" r="1.5" fill="#FF6F8E" opacity=".75"/>`; }
+    box('hs', -40, -C - 26, 80, C + 32, `<defs><linearGradient id="htube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9E1438"/><stop offset=".45" stop-color="#F08AA4"/><stop offset=".7" stop-color="#E0587A"/><stop offset="1" stop-color="#7A0C2B"/></linearGradient></defs>
+      <path d="${tubeD}" fill="url(#htube)"/>${anth}${stig}`, -42, '1.2');
   }
 
   // the tickets are engraved with the veins of an insect wing
