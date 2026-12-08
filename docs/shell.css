@@ -71,13 +71,10 @@ button { font: inherit; color: inherit; }
 /* ---------- the egg ---------- */
 .eggstage { position: fixed; left: 50%; top: var(--egg-y, 47%); width: var(--egg-w); aspect-ratio: 200 / 260; translate: -50% -50%; z-index: 2;
   transition: translate 1.6s var(--ease), scale 1.6s var(--ease), opacity 1.2s var(--ease); }
-/* the egg is displayed like a treasured object: a moon behind it and a note beside it */
+/* the egg is displayed like a treasured object: a moon behind it */
 .moon { position: absolute; left: 50%; top: 36%; width: 150%; aspect-ratio: 1; translate: -32% -50%; border-radius: 50%; pointer-events: none;
   background: var(--grain, none) 0 0 / 160px, radial-gradient(circle at 40% 36%, #EDCB86, #D6A650 60%, #B9893F);
   box-shadow: 0 0 80px 10px rgba(227, 176, 75, .14); opacity: .86; transition: opacity 1.2s var(--ease); }
-.egg-note { position: absolute; left: calc(50% - 76% - 10px); bottom: 26%; margin: 0; transform-origin: 0 100%; rotate: -90deg; pointer-events: none; white-space: nowrap;
-  font: 600 9.5px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: rgba(242, 231, 207, .62); transition: opacity 1s var(--ease); }
-.egg-note::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 10px; vertical-align: middle; border-radius: 50%; background: var(--gold); }
 .halo { position: absolute; left: 50%; top: 52%; width: 330%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 205, 120, .34), rgba(255, 190, 90, .12) 38%, transparent 70%);
   animation: breathe 5.2s ease-in-out infinite; transition: opacity 1s var(--ease); }
@@ -159,7 +156,6 @@ button { font: inherit; color: inherit; }
 
 @media (min-width: 900px) {
   :root { --egg-w: clamp(150px, 22vh, 230px); }
-  .egg-note { font-size: 10.5px; }
   .door { padding-top: calc(var(--safe-t) + 10vh); }
   .title { max-width: 14ch; }
 }

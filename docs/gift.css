@@ -140,14 +140,14 @@
 .g-ticket { position: absolute; left: 50%; top: 50%; width: var(--tw); height: var(--th); margin: calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);
   display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--tw) * .1) calc(var(--tw) * .08) calc(var(--tw) * .085);
   border-radius: 8px; overflow: hidden; color: var(--ink); font-size: calc(var(--tw) * .078); font-variant-numeric: lining-nums;
-  background: var(--wing) center / 220px auto, var(--grain, none) 0 0 / 160px, radial-gradient(120% 80% at 50% 0%, #F6EDD8, var(--paper) 70%, #E2D2B0);
+  background: var(--wing) center / 220px auto, var(--grain, none) 0 0 / 160px, radial-gradient(120% 80% at 50% 0%, #FBF8F0, #F3EEE2 70%, #E6DFCF);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .9), 0 10px 26px rgba(0, 0, 0, .55);
   -webkit-mask: radial-gradient(circle at 0 71%, #0000 calc(var(--tw) * .065), #000 calc(var(--tw) * .065 + .5px)), radial-gradient(circle at 100% 71%, #0000 calc(var(--tw) * .065), #000 calc(var(--tw) * .065 + .5px));
   -webkit-mask-composite: source-in; mask: radial-gradient(circle at 0 71%, #0000 calc(var(--tw) * .065), #000 calc(var(--tw) * .065 + .5px)), radial-gradient(circle at 100% 71%, #0000 calc(var(--tw) * .065), #000 calc(var(--tw) * .065 + .5px));
   mask-composite: intersect;
   opacity: 0; transform: translate3d(0, 34%, 0) scale(.55); transition: transform 1.9s cubic-bezier(.2, .9, .25, 1), opacity 1s var(--ease); }
 .g-ticket::before { content: ""; position: absolute; inset: calc(var(--tw) * .045); border-radius: 7px; pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgba(27, 26, 23, .7), inset 0 0 0 3.5px rgba(238, 225, 196, .9), inset 0 0 0 4.5px rgba(200, 69, 45, .55); }
+  box-shadow: inset 0 0 0 1px rgba(27, 26, 23, .7), inset 0 0 0 3.5px rgba(243, 238, 226, .9), inset 0 0 0 4.5px rgba(200, 69, 45, .55); }
 .g-ticket::after { /* foil sheen sweeping across */
   content: ""; position: absolute; left: 0; top: 0; width: 220%; height: 100%; pointer-events: none; opacity: .9; transform: translateX(-98%);
   background: linear-gradient(105deg, transparent 35%, rgba(255, 252, 240, .5) 48%, transparent 62%); }
@@ -231,4 +231,3 @@
   .g-msg-text .w { filter: none; translate: none; }
   .g-flower .spin, .hatched .rays { animation: none; }
 }
-.hatched .egg-note { opacity: 0; transition: opacity .8s; }

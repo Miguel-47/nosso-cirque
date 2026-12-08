@@ -207,10 +207,11 @@
     [[0, '#25462A'], [.65, '#0F2214'], [1, '#0F2214', 0]].forEach(([o, c, a = 1]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg));
     svgEl('ellipse', { cx: 4, cy: 30, rx: 160, ry: 32, fill: 'url(#gmoss)' }, back);
     const g = svgEl('g', {}, back);
-    leaf(g, bd, { x: -12, y: 16, rot: -143, L: 150, W: 29, arch: 14, curl: 14, lop: .2, tone: 1 });   // a farther, darker layer, rising behind the egg
-    leaf(g, bd, { x: 14, y: 17, rot: -38, L: 160, W: 30, arch: 12, curl: 18, lop: -.16, tone: 1 });
-    leaf(g, bd, { x: -16, y: 27, rot: -165, L: 176, W: 38, arch: 16, curl: 22, lop: .14, wave: .03 }); // the long sweep to the left
-    const onRight = leaf(g, bd, { x: 18, y: 28, rot: -13, L: 190, W: 41, arch: 18, curl: 30, lop: -.1, wave: .03 }); // the longer sweep to the right
+    // one plant: every leaf grows out of the same crown under the egg, older leaves longer and lower, younger ones rising
+    leaf(g, bd, { x: -2, y: 22, rot: -118, L: 136, W: 27, arch: 12, curl: 12, lop: .18, tone: 1 });   // inner leaves, rising behind the egg
+    leaf(g, bd, { x: 2, y: 22, rot: -60, L: 146, W: 28, arch: 12, curl: 16, lop: -.14, tone: 1 });
+    leaf(g, bd, { x: -2, y: 26, rot: -161, L: 182, W: 38, arch: 16, curl: 22, lop: .14, wave: .03 }); // the oldest leaves, sweeping out
+    const onRight = leaf(g, bd, { x: 2, y: 26, rot: -17, L: 192, W: 40, arch: 18, curl: 30, lop: -.1, wave: .03 });
     // where the egg rests, its weight darkens the leaves
     const cs = svgEl('radialGradient', { id: 'nrest' }, bd);
     [[0, '#020603', .7], [.6, '#020603', .3], [1, '#020603', 0]].forEach(([o, c, a]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, cs));
@@ -228,11 +229,12 @@
     const fg = svgEl('g', {}, front);
     // the shade the cupped leaves throw onto the lower shell, just above their rim
     svgEl('ellipse', { cx: 4, cy: 4, rx: 92, ry: 30, fill: 'url(#nhold)', 'clip-path': 'url(#negg)' }, fg);
-    leaf(fg, fd, { x: 14, y: 46, rot: -172, L: 124, W: 24, arch: 8, curl: 12, lop: .1, tone: 1 });   // low, underneath the others
-    // two leaves cross beneath the egg and curl up its sides, so their rim follows its rounded foot
-    leaf(fg, fd, { x: 36, y: 34, rot: -164, L: 158, W: 27, arch: 17, curl: 24, lop: .12, tone: 1 });
-    leaf(fg, fd, { x: -30, y: 36, rot: -18, L: 138, W: 25, arch: 16, curl: 26, lop: -.12, tone: 1 });
-    leaf(fg, fd, { x: 22, y: 32, rot: -70, L: 42, W: 12, arch: 4, curl: 9, lop: .25 });               // a young leaf unfurling
+    // the same crown, nearer the eye: leaves turned toward us are foreshortened, and cup up around the egg's foot
+    leaf(fg, fd, { x: -2, y: 28, rot: 158, L: 92, W: 22, arch: 3, curl: 8, lop: .1, tone: 1 });       // reaching toward us, low and short
+    leaf(fg, fd, { x: 2, y: 28, rot: 24, L: 86, W: 21, arch: 3, curl: 8, lop: -.12, tone: 1 });
+    leaf(fg, fd, { x: 0, y: 26, rot: -176, L: 134, W: 27, arch: 18, curl: 26, lop: .12, tone: 1 });   // cupping the sides
+    leaf(fg, fd, { x: 0, y: 26, rot: -6, L: 128, W: 26, arch: 18, curl: 26, lop: -.12, tone: 1 });
+    leaf(fg, fd, { x: 0, y: 28, rot: -80, L: 40, W: 12, arch: 4, curl: 9, lop: .25 });                // the youngest, unfurling from the crown
   }
 
   /* speckles on the shell, like a wild bird's egg, a little gold */
