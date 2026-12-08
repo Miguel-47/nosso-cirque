@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#050906">
+<title>{{titulo_separador}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c7 0 12 10 12 18 0 6-5 10-12 10S4 26 4 20C4 12 9 2 16 2z' fill='%23F1E4C6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="boot">
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="sky"><i class="bk b1"></i><i class="bk b2"></i><i class="bk b3"></i><i class="bk b4"></i><i class="bk b5"></i></div>
+  <div class="layer far" data-depth="0.25"></div>
+  <div class="layer mid" data-depth="0.5"></div>
+  <canvas id="flies"></canvas>
+  <div class="layer top" data-depth="0.8"></div>
+  <div class="layer front" data-depth="1.2"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="eggstage" id="eggstage">
+  <div class="halo" aria-hidden="true"></div>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="nest" aria-hidden="true"></div>
+  <button class="egg" id="egg" type="button" disabled tabindex="-1" aria-hidden="true">
+    <svg viewBox="0 0 200 260" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="eg-base" cx="36%" cy="28%" r="82%">
+          <stop offset="0" stop-color="#FFFDF7"/>
+          <stop offset=".34" stop-color="#F4E9D2"/>
+          <stop offset=".68" stop-color="#D7C29C"/>
+          <stop offset="1" stop-color="#6E5A3C"/>
+        </radialGradient>
+        <radialGradient id="eg-inner" cx="50%" cy="78%" r="62%">
+          <stop offset="0" stop-color="#FFC861" stop-opacity=".75"/>
+          <stop offset=".55" stop-color="#FFB547" stop-opacity=".16"/>
+          <stop offset="1" stop-color="#FFB547" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="eg-iri" x1="0" y1="0" x2="1" y2="1">
+          <stop offset=".18" stop-color="#C9E36A" stop-opacity="0"/>
+          <stop offset=".38" stop-color="#C9E36A" stop-opacity=".26"/>
+          <stop offset=".52" stop-color="#F59AB6" stop-opacity=".2"/>
+          <stop offset=".66" stop-color="#B9A4FF" stop-opacity=".16"/>
+          <stop offset=".84" stop-color="#B9A4FF" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="eg-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="eg-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+        <clipPath id="eg-clip"><path d="M100 6C151 6 190 93 190 161C190 221 151 254 100 254C49 254 10 221 10 161C10 93 49 6 100 6Z"/></clipPath>
+        <clipPath id="eg-top"><path d="M0 0H200V124L188 124 168 110 150 126 134 108 116 128 98 104 80 126 62 108 46 128 30 110 12 124 0 124Z"/></clipPath>
+        <clipPath id="eg-bot"><path d="M0 124 12 124 30 110 46 128 62 108 80 126 98 104 116 128 134 108 150 126 168 110 188 124 200 124V260H0Z"/></clipPath>
+        <g id="eg-art">
+          <g clip-path="url(#eg-clip)">
+            <rect width="200" height="260" fill="url(#eg-base)"/>
+            <rect width="200" height="260" fill="url(#eg-inner)" class="eg-innerlight"/>
+            <g class="eg-speckles"></g>
+            <rect width="200" height="260" fill="url(#eg-iri)" style="mix-blend-mode:screen"/>
+            <ellipse cx="66" cy="74" rx="17" ry="34" transform="rotate(-24 66 74)" fill="#fff" opacity=".62" filter="url(#eg-soft)"/>
+          </g>
+        </g>
+      </defs>
+      <ellipse class="eg-shadow" cx="100" cy="252" rx="70" ry="9" fill="#000" opacity=".55" filter="url(#eg-soft)"/>
+      <g class="eg-bot"><use href="#eg-art" clip-path="url(#eg-bot)"/><path class="eg-cup" d="M14 124 30 112 46 128 62 110 80 126 98 106 116 128 134 110 150 126 168 112 186 124C176 134 140 142 100 142S24 134 14 124Z" fill="#FFD27A"/></g>
+      <g class="eg-top"><use href="#eg-art" clip-path="url(#eg-top)"/></g>
+      <g class="eg-cracks" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g filter="url(#eg-glow)" stroke="#FFC24D" stroke-width="7" opacity=".9">
+          <path class="ck ck-l" pathLength="1" d="M98 104 80 126 62 108 46 128 30 110 12 124"/>
+          <path class="ck ck-r" pathLength="1" d="M98 104 116 128 134 108 150 126 168 110 188 124"/>
+          <path class="ck ck-b" pathLength="1" d="M98 104 91 89 99 77 92 61"/>
+          <path class="ck ck-c" pathLength="1" d="M62 108 55 93 63 82"/>
+        </g>
+        <g stroke="#FFF4D6" stroke-width="1.8">
+          <path class="ck ck-l" pathLength="1" d="M98 104 80 126 62 108 46 128 30 110 12 124"/>
+          <path class="ck ck-r" pathLength="1" d="M98 104 116 128 134 108 150 126 168 110 188 124"/>
+          <path class="ck ck-b" pathLength="1" d="M98 104 91 89 99 77 92 61"/>
+          <path class="ck ck-c" pathLength="1" d="M62 108 55 93 63 82"/>
+        </g>
+      </g>
+    </svg>
+  </button>
+  <div class="nest-front" aria-hidden="true"></div>
+  <p class="hint" id="hint" aria-hidden="true"></p>
+</div>
+
+<main class="door" id="door">
+  <header>
+    <p class="kicker">{{sobre}}</p>
+    <h1 class="title">{{titulo}}</h1>
+  </header>
+  <div class="key" id="key">
+    <button class="enter" type="button" id="enter">{{botao}}</button>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+</main>
+
+<div id="gift"></div>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="{{som_ligar}}" data-on="{{som_desligar}}" data-off="{{som_ligar}}">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</button>
+<p class="sr" id="live" aria-live="polite"></p>
+<div hidden id="t" data-busy="{{a_abrir}}" data-net="{{erro_rede}}"></div>
+<noscript><p class="noscript">Este presente precisa de JavaScript.</p></noscript>
+<script src="shell.js" defer></script>
+</body>
+</html>

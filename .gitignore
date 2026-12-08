@@ -1,0 +1,6 @@
+# Plaintext gift, texts and the original ticket never go to git: only the encrypted docs/ does.
+private/
+node_modules/
+test/out/
+test/shots/
+test/shots-rm/
