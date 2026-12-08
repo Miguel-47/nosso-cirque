@@ -204,12 +204,21 @@
     // the ladybug, walking along the right leaf toward its tip
     const [lp, la] = onRight(.78);
     g.insertAdjacentHTML('beforeend', `<g transform="translate(${f1(lp[0])} ${f1(lp[1] - 2)}) rotate(${f1(la + 90)}) scale(.95)"><ellipse cx="0" cy="0" rx="7.5" ry="9" fill="#C8243D"/><path d="M0-9V9" stroke="#3A0610" stroke-width=".9"/><circle cx="-3.6" cy="-2" r="1.6" fill="#1A0A08"/><circle cx="3.4" cy="1" r="1.7" fill="#1A0A08"/><circle cx="-2.8" cy="4.6" r="1.3" fill="#1A0A08"/><circle cx="3" cy="-5" r="1.2" fill="#1A0A08"/><ellipse cx="-2.6" cy="-4.4" rx="2" ry="1.2" fill="#fff" opacity=".45"/><path d="M-4.6-8.4C-3-12 3-12 4.6-8.4Z" fill="#160A08"/><path d="M-2-11-4-14M2-11 4-14" stroke="#160A08" stroke-width=".7"/></g>`);
-    // in front: a low lip of leaves so the egg sits in the cradle rather than on it; deeper in tone, nearer the eye
+    // in front: leaves that wrap up around the bottom of the egg, so it rests down inside the cradle; deeper in tone, nearer the eye
     const fd = svgEl('defs', {}, front); warm(fd);
+    // the egg's outline in nest units (the egg's 200 x 260 box: same scale, its foot at y 12.4)
+    const eggClip = svgEl('clipPath', { id: 'negg' }, fd);
+    svgEl('path', { d: 'M100 6C151 6 190 93 190 161C190 221 151 254 100 254C49 254 10 221 10 161C10 93 49 6 100 6Z', transform: 'translate(-100 -241.6)' }, eggClip);
+    const sh = svgEl('radialGradient', { id: 'nhold', cy: '62%' }, fd);
+    [[0, '#0A1206', .62], [.55, '#0A1206', .32], [1, '#0A1206', 0]].forEach(([o, c, a]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, sh));
     const fg = svgEl('g', {}, front);
-    leaf(fg, fd, { x: 6, y: 49, rot: -173, L: 148, W: 28, arch: 11, curl: 18, lop: .1, tone: 1 });
-    leaf(fg, fd, { x: 2, y: 50, rot: -19, L: 104, W: 24, arch: 10, curl: 20, lop: -.12, tone: 1 });
-    leaf(fg, fd, { x: 30, y: 47, rot: -64, L: 44, W: 12, arch: 4, curl: 9, lop: .25 });               // a young leaf unfurling
+    // the shade the cupped leaves throw onto the lower shell, just above their rim
+    svgEl('ellipse', { cx: 4, cy: 4, rx: 92, ry: 30, fill: 'url(#nhold)', 'clip-path': 'url(#negg)' }, fg);
+    leaf(fg, fd, { x: 14, y: 46, rot: -172, L: 124, W: 24, arch: 8, curl: 12, lop: .1, tone: 1 });   // low, underneath the others
+    // two leaves cross beneath the egg and curl up its sides, so their rim follows its rounded foot
+    leaf(fg, fd, { x: 36, y: 34, rot: -164, L: 158, W: 27, arch: 17, curl: 24, lop: .12, tone: 1 });
+    leaf(fg, fd, { x: -30, y: 36, rot: -18, L: 138, W: 25, arch: 16, curl: 26, lop: -.12, tone: 1 });
+    leaf(fg, fd, { x: 22, y: 32, rot: -70, L: 42, W: 12, arch: 4, curl: 9, lop: .25 });               // a young leaf unfurling
   }
 
   /* speckles on the shell, like a wild bird's egg, a little gold */
