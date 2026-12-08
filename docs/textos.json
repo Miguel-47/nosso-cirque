@@ -1,0 +1,41 @@
+{
+  "_LEIA": "Todos os textos do site. Edita aqui (no GitHub: abre este ficheiro, clica no lápis, muda o texto entre aspas, Commit changes) e o site atualiza em cerca de 1 minuto. Os textos de 'entrada' aparecem antes de ela carregar em Abrir. Data, hora, local e lugares vêm do bilhete.",
+  "entrada": {
+    "titulo_separador": "Para ti",
+    "sobre": "Uma memória que quero fazer contigo!",
+    "titulo": "Algo está prestes a nascer!",
+    "botao": "Abrir",
+    "a_abrir": "A abrir…",
+    "erro_rede": "Não consegui carregar a surpresa. Verifica a ligação e tenta outra vez.",
+    "som_ligar": "Ligar o som",
+    "som_desligar": "Desligar o som"
+  },
+  "presente": {
+    "toque_1": "Toca no ovo.",
+    "toque_2": "De novo.",
+    "toque_3": "Só mais uma…",
+    "toque_rotulo": "Ovo. Toca para o abrir.",
+    "mensagem": "Olá meu amor, espero que gostes desta prenda, sei o quanto gostas do Cirque du Soleil então comprei bilhetes para termos uma memória juntos com algo que gostas tanto 🥰",
+    "continuar": "Continuar",
+    "revelacao_sobre": "Cirque du Soleil",
+    "revelacao_titulo": "OVO",
+    "revelacao_frase": "Dois bilhetes, lado a lado.",
+    "data_curta": "10 · 01 · 2027",
+    "hora": "14h00",
+    "dia": "Domingo, 10 de janeiro de 2027",
+    "local": "Super Bock Arena — Pavilhão Rosa Mota",
+    "morada": "R. de Dom Manuel II, 4050-346 Porto",
+    "zona": "Balcão 0 · Sector B",
+    "lugar_1": "C-6",
+    "lugar_2": "C-7",
+    "rotulo_quando": "Quando",
+    "rotulo_onde": "Onde",
+    "rotulo_lugares": "Lugares",
+    "rotulo_lugar": "Lugar",
+    "abrir": "Abrir os bilhetes",
+    "mapa": "Como chegar",
+    "rever": "Ver outra vez",
+    "link_bilhetes": "https://drive.google.com/file/d/1XRbk7Tnvm0LwfEYtpd3whFLVHlMaT6jG/view?usp=sharing",
+    "assinatura": "Com todo o meu amor, coração!"
+  }
+}

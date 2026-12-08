@@ -1,11 +1,11 @@
 /* Entrance: night garden, fireflies, sound, and the button that opens the gift.
-   The surprise itself lives in g.json and is only loaded after the button is pressed. */
+   All words come from textos.json; the gift (gift.html/css/js) loads only after the button is pressed. */
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NS = 'http://www.w3.org/2000/svg';
-  const T = $('#t').dataset;
+  let T = {}; // entrance texts, from textos.json
   const live = $('#live');
 
   /* ---------------- seeded randomness so the garden is the same on every visit ---------------- */
@@ -327,37 +327,28 @@
   soundBtn.addEventListener('click', () => {
     const on = Sound.toggle();
     soundBtn.setAttribute('aria-pressed', String(on));
-    soundBtn.setAttribute('aria-label', on ? soundBtn.dataset.on : soundBtn.dataset.off);
+    soundBtn.setAttribute('aria-label', on ? T.som_desligar : T.som_ligar);
   });
 
   /* ---------------- the door: one button opens the gift ---------------- */
   const door = $('#door'), enter = $('#enter'), err = $('#err');
-  let busy = false;
+  let texts = null, busy = false;
+  const loadTexts = () => fetch('textos.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('net'); return r.json(); });
+  const getText = (f) => fetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('net'); return r.text(); });
   enter.addEventListener('click', async () => {
-    if (busy) return; busy = true; err.textContent = ''; enter.setAttribute('aria-busy', 'true'); live.textContent = T.busy;
+    if (busy) return; busy = true; err.textContent = ''; enter.setAttribute('aria-busy', 'true'); live.textContent = T.a_abrir || '';
     try {
-      const res = await fetch('g.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error('net');
-      await startGift(await res.json());
+      const [html, css, mod] = await Promise.all([getText('gift.html'), getText('gift.css'), import('./gift.js'), texts || (texts = await loadTexts())]);
+      const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+      $('#gift').innerHTML = html;
+      mod.start({ texts: texts.presente, reduced, sound: Sound, flies: Flies, live, door, egg: $('#egg'), eggstage: $('#eggstage'), hint: $('#hint'), stage: $('#stage') });
+      Sound.fx('open');
     } catch (e) {
       busy = false; enter.removeAttribute('aria-busy'); live.textContent = '';
-      err.textContent = T.net;
-      if (e.message !== 'net') console.error(e);
+      err.textContent = T.erro_rede || 'Sem ligação.';
+      console.error(e);
     }
   });
-
-  async function startGift(p) {
-    const style = document.createElement('style'); style.textContent = p.css; document.head.appendChild(style);
-    $('#gift').innerHTML = p.html;
-    const url = URL.createObjectURL(new Blob([p.js], { type: 'text/javascript' }));
-    const mod = await import(url);
-    URL.revokeObjectURL(url);
-    mod.start({
-      texts: p.t, reduced, sound: Sound, flies: Flies, live,
-      door, egg: $('#egg'), eggstage: $('#eggstage'), hint: $('#hint'), stage: $('#stage'),
-    });
-    Sound.fx('open');
-  }
 
   /* ---------------- layout: the egg sits centred between the words and the button ---------------- */
   function place() {
@@ -378,6 +369,12 @@
   addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(build, 200); });
   document.body.classList.add('egg-idle');
   const reveal = () => requestAnimationFrame(() => document.body.classList.remove('boot'));
-  place();
-  (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve()).then(() => { place(); reveal(); });
+  const words = loadTexts().then((j) => {
+    texts = j; T = j.entrada;
+    document.title = T.titulo_separador;
+    document.querySelectorAll('#door [data-t]').forEach((el) => { el.textContent = T[el.dataset.t] ?? ''; });
+    soundBtn.setAttribute('aria-label', T.som_ligar);
+  }).catch((e) => console.error(e));
+  const fonts = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
+  Promise.all([words, fonts]).then(() => { place(); reveal(); });
 })();
