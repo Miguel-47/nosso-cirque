@@ -8,6 +8,17 @@
   let T = {}; // entrance texts, from textos.json
   const live = $('#live');
 
+  /* ---------------- printed grain: a 160px tile drawn once, reused as a CSS background and an SVG pattern ---------------- */
+  const grain = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 160;
+    const g = c.getContext('2d'), img = g.createImageData(160, 160), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const r = Math.random(), v = r < .5 ? 255 : 10; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() < .55 ? Math.random() * 22 : 0; }
+    g.putImageData(img, 0, 0);
+    const url = c.toDataURL('image/png');
+    document.documentElement.style.setProperty('--grain', `url(${url})`);
+    return url;
+  })();
+
   /* ---------------- seeded randomness so the garden is the same on every visit ---------------- */
   let seed = 517;
   const rnd = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -60,7 +71,7 @@
     {
       const { s, box, w, h, defs } = layer('far');
       svgEl('filter', { id: 'bf', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs).appendChild(svgEl('feGaussianBlur', { stdDeviation: portrait ? 2.2 : 3 }));
-      grad(defs, 'gf', [[0, '#21452D'], [1, '#0A1810']]);
+      grad(defs, 'gf', [[0, '#1D4447'], [1, '#0C1B33']]);
       box.classList.add('sway', 'slow');
       const g = svgEl('g', { filter: 'url(#bf)' }, s);
       const n = Math.round(w / 26);
@@ -71,7 +82,7 @@
       // tall stems with closed buds, the cocoons of the garden
       for (const [px, hh, b] of [[.12, .62, 30], [.86, .7, -40], [.72, .5, 24]]) {
         const x = px * w, top = h - h * hh;
-        svgEl('path', { d: `M${f1(x)} ${h}Q${f1(x + b * .3)} ${f1(h - h * hh * .6)} ${f1(x + b)} ${f1(top)}`, stroke: '#1C3B26', 'stroke-width': 2.4, fill: 'none' }, g);
+        svgEl('path', { d: `M${f1(x)} ${h}Q${f1(x + b * .3)} ${f1(h - h * hh * .6)} ${f1(x + b)} ${f1(top)}`, stroke: '#1B3B3A', 'stroke-width': 2.4, fill: 'none' }, g);
         svgEl('path', { d: 'M0 0C9 5 11 20 0 30C-11 20-9 5 0 0Z', fill: '#3B1828', transform: `translate(${f1(x + b)} ${f1(top)}) rotate(${b > 0 ? 150 : -150})` }, g);
       }
     }
@@ -79,7 +90,7 @@
     /* mid: crisp grass, rim lit by the egg */
     {
       const { s, box, w, h, defs } = layer('mid');
-      grad(defs, 'gm', [[0, '#2D5A36'], [.6, '#122A19'], [1, '#07130B']]);
+      grad(defs, 'gm', [[0, '#2E5C3B'], [.6, '#123024'], [1, '#081530']]);
       grad(defs, 'gr', [[0, '#FFD98A', .5], [.5, '#FFD98A', 0]]);
       defs.insertAdjacentHTML('beforeend', `<g id="cricket" fill="#0A140C"><path d="M-22 0C-18-7-4-9 10-6C16-5 20-2 20 1C14 4-6 5-22 0Z"/><circle cx="20" cy="-1" r="4.5"/><path d="M22-4Q34-22 46-26M21-3Q36-14 50-12" stroke="#0A140C" stroke-width=".8" fill="none"/><path d="M-6-4Q-14-20-24-16L-30 4" stroke="#0A140C" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M4 3 0 10M12 3 14 10" stroke="#0A140C" stroke-width="1.2"/><path d="M-20-3C-12-8 0-8 12-6" stroke="#4E7A40" stroke-width=".8" fill="none" opacity=".6"/></g><g id="beetle"><ellipse rx="7" ry="9.5" fill="#0C160E"/><path d="M0-9V9" stroke="#3E6A3A" stroke-width=".7"/><ellipse cx="-2.6" cy="-3" rx="1.6" ry="3" fill="#6FA45A" opacity=".35"/><circle cy="-11" r="3.4" fill="#0C160E"/><path d="M-6-4-11-7M6-4 11-7M-7 2-12 3M7 2 12 3M-6 7-10 11M6 7 10 11M-2-13-5-18M2-13 5-18" stroke="#0C160E" stroke-width="1"/></g>`);
       box.classList.add('sway');
@@ -114,17 +125,17 @@
       box.classList.add('hang');
       const g = svgEl('g', {}, s);
       const L = Math.min(w, h) * (portrait ? .62 : .48);
-      frond(g, w * -.02, h * .02, L, .55, 1, '#0B1C11');
-      frond(g, w * .14, h * -.01, L * .7, 1.1, .8, '#0E2214', 22);
-      frond(g, w * 1.02, h * .03, L * .95, Math.PI - .5, -1, '#0B1C11');
-      frond(g, w * .88, h * -.01, L * .62, Math.PI - 1.15, -.8, '#0E2214', 20);
+      frond(g, w * -.02, h * .02, L, .55, 1, '#08182A');
+      frond(g, w * .14, h * -.01, L * .7, 1.1, .8, '#0C2232', 22);
+      frond(g, w * 1.02, h * .03, L * .95, Math.PI - .5, -1, '#08182A');
+      frond(g, w * .88, h * -.01, L * .62, Math.PI - 1.15, -.8, '#0C2232', 20);
     }
 
     /* front: two huge leaves, very close to the eye, out of focus */
     {
       const { s, w, h, defs } = layer('front');
       svgEl('filter', { id: 'ff', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs).appendChild(svgEl('feGaussianBlur', { stdDeviation: 1.2 }));
-      grad(defs, 'gfl', [[0, '#040A06'], [1, '#14301B']], 1, 0);
+      grad(defs, 'gfl', [[0, '#050B1C'], [1, '#132E24']], 1, 0);
       const g = svgEl('g', { filter: 'url(#ff)' }, s);
       const L = Math.min(h * (portrait ? .36 : .5), w * (portrait ? .85 : .34));
             for (const [x, y, rot, sc] of [[-w * .05, h + 8, -66, 1], [-w * .08, h + 20, -28, .72], [w * 1.05, h + 8, -114, 1], [w * 1.08, h + 20, -152, .72]]) {
@@ -162,12 +173,13 @@
         const e = edge(side).map(T), sideUp = T([0, side])[1] - y < 0, g = 'nl' + gid++; // which half faces the sky
         const stops = sideUp
           ? [[0, '#16301C'], [.3, tone ? '#2A4C2C' : '#365F35'], [.65, tone ? '#335A31' : '#47703C'], [1, tone ? '#2E5230' : '#4A6E3E']] // light falls off toward the tip
-          : [[0, '#050E07'], [.45, tone ? '#0C1D10' : '#13291A'], [1, tone ? '#13291A' : '#1B3622']];
+          : [[0, '#050C16'], [.45, tone ? '#0B1C1D' : '#112822'], [1, tone ? '#122A24' : '#1A3528']];
         const lg = svgEl('linearGradient', { id: g, gradientUnits: 'userSpaceOnUse', x1: f1(base[0]), y1: f1(base[1]), x2: f1(tip[0]), y2: f1(tip[1]) }, defs);
         stops.forEach(([o, c]) => svgEl('stop', { offset: o, 'stop-color': c }, lg));
         const d = 'M' + f1(e[0][0]) + ' ' + f1(e[0][1]) + curve(e) + curve([...ribW].reverse()) + 'Z';
         svgEl('path', { d, fill: `url(#${g})` }, svg);
         svgEl('path', { d, fill: 'url(#nwarm)', opacity: sideUp ? 1 : .45 }, svg); // the egg's glow on the leaf
+        svgEl('path', { d, fill: 'url(#ngrain)' }, svg); // the same printed grain as the rest of the world
         // curved secondary veins, sweeping toward the tip and stopping short of the edge
         let v = '';
         for (let i = 2; i < 9; i++) {
@@ -185,7 +197,9 @@
       svgEl('path', { d: ribD, fill: 'none', stroke: '#D5E596', 'stroke-width': .7, opacity: .32, transform: 'translate(0 -.6)' }, svg);
       return (t) => { const p = T(mid(t)), q = T(mid(Math.min(1, t + .02))); return [p, Math.atan2(q[1] - p[1], q[0] - p[0]) * 57.3]; };
     }
-    const warm = (defs) => { const g = svgEl('radialGradient', { id: 'nwarm', gradientUnits: 'userSpaceOnUse', cx: 0, cy: -6, r: 170 }, defs);
+    const warm = (defs) => { const p = svgEl('pattern', { id: 'ngrain', patternUnits: 'userSpaceOnUse', width: 80, height: 80 }, defs);
+      svgEl('image', { href: grain, width: 80, height: 80 }, p);
+      const g = svgEl('radialGradient', { id: 'nwarm', gradientUnits: 'userSpaceOnUse', cx: 0, cy: -6, r: 170 }, defs);
       [[0, '#FFD98E', .42], [.35, '#E8C46C', .16], [1, '#E8C46C', 0]].forEach(([o, c, a]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g)); };
     // behind the egg: moss in shadow, then a fan of leaves, farthest first
     const bd = svgEl('defs', {}, back); warm(bd);
@@ -433,7 +447,7 @@
   const words = loadTexts().then((j) => {
     texts = j; T = j.entrada;
     document.title = T.titulo_separador;
-    document.querySelectorAll('#door [data-t]').forEach((el) => { el.textContent = T[el.dataset.t] ?? ''; });
+    document.querySelectorAll('#door [data-t], #eggstage [data-t]').forEach((el) => { el.textContent = T[el.dataset.t] ?? ''; });
     soundBtn.setAttribute('aria-label', T.som_ligar);
   }).catch((e) => console.error(e));
   const fonts = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();

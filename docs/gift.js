@@ -370,7 +370,7 @@ export function start(api) {
       if (i < n) { const [x2, y2] = P[j][i + 1]; d += `M${x.toFixed(1)} ${y.toFixed(1)}Q${((x + x2) / 2).toFixed(1)} ${((y + y2) / 2 + (rnd() - .5) * 6).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
       if (j < n) { const [x2, y2] = P[j + 1][i]; d += `M${x.toFixed(1)} ${y.toFixed(1)}Q${((x + x2) / 2 + (rnd() - .5) * 6).toFixed(1)} ${((y + y2) / 2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
     }
-    const svg = `<svg xmlns='${NS}' viewBox='0 0 ${W} ${H}'><path d='${d}' fill='none' stroke='%23F2C96F' stroke-opacity='.11' stroke-width='.8'/></svg>`;
+    const svg = `<svg xmlns='${NS}' viewBox='0 0 ${W} ${H}'><path d='${d}' fill='none' stroke='%231B1A17' stroke-opacity='.07' stroke-width='.8'/></svg>`;
     $('#g-reveal').style.setProperty('--wing', `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/"/g, "'").replace(/\n/g, '')}")`);
   }
 }

@@ -52,12 +52,12 @@
       <div class="g-show">
         <div class="g-flower" id="g-flower" aria-hidden="true"></div>
         <ul class="g-tickets">
-          <li class="g-ticket t1">
+          <li class="g-ticket t1"><span class="tk-no" data-t="numero_1"></span>
             <div class="tk-top"><svg class="tk-seal" aria-hidden="true"><use href="#seal"/></svg><span class="tk-pre" data-t="revelacao_sobre"></span><span class="tk-show" data-t="revelacao_titulo"></span></div>
             <div class="tk-mid"><span class="tk-date" data-t="data_curta"></span><span class="tk-time" data-t="hora"></span><span class="tk-zone" data-t="zona"></span></div>
             <div class="tk-stub"><span class="tk-label" data-t="rotulo_lugar"></span><span class="tk-seat" data-t="lugar_1"></span></div>
           </li>
-          <li class="g-ticket t2"><span class="perch" aria-hidden="true"></span>
+          <li class="g-ticket t2"><span class="perch" aria-hidden="true"></span><span class="tk-no" data-t="numero_2"></span>
             <div class="tk-top"><svg class="tk-seal" aria-hidden="true"><use href="#seal"/></svg><span class="tk-pre" data-t="revelacao_sobre"></span><span class="tk-show" data-t="revelacao_titulo"></span></div>
             <div class="tk-mid"><span class="tk-date" data-t="data_curta"></span><span class="tk-time" data-t="hora"></span><span class="tk-zone" data-t="zona"></span></div>
             <div class="tk-stub"><span class="tk-label" data-t="rotulo_lugar"></span><span class="tk-seat" data-t="lugar_2"></span></div>
@@ -68,20 +68,19 @@
       <div class="g-side">
         <p class="g-phrase" data-t="revelacao_frase"></p>
         <div class="g-actions">
-          <a class="g-open" id="g-open" href="#" target="_blank" rel="noopener noreferrer">
-            <span class="g-open-glow" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4.5a2.5 2.5 0 0 0 0-5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 5v14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
-            <span data-t="abrir"></span>
-          </a>
+          <a class="g-open ticket-btn" id="g-open" href="#" target="_blank" rel="noopener noreferrer"><span data-t="abrir"></span></a>
         </div>
       </div>
     </div>
 
+    <div class="g-card">
     <dl class="g-details">
       <div><dt data-t="rotulo_quando"></dt><dd><span class="big" data-t="dia"></span><span data-t="hora"></span></dd></div>
       <div><dt data-t="rotulo_onde"></dt><dd><span class="big" data-t="local"></span><span data-t="morada"></span><a class="g-map" id="g-map" href="#" target="_blank" rel="noopener noreferrer" data-t="mapa"></a></dd></div>
       <div><dt data-t="rotulo_lugares"></dt><dd><span class="big"><span data-t="lugar_1"></span> · <span data-t="lugar_2"></span></span><span data-t="zona"></span></dd></div>
     </dl>
+    <div class="g-stamp" aria-hidden="true"><svg><use href="#seal"/></svg><span data-t="data_curta"></span></div>
+    </div>
 
     <p class="g-sign" data-t="assinatura"></p>
     <nav class="g-more" aria-label="Mais">
