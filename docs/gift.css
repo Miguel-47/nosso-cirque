@@ -231,4 +231,4 @@
   .g-msg-text .w { filter: none; translate: none; }
   .g-flower .spin, .hatched .rays { animation: none; }
 }
-.hatched .arch, .hatched .egg-tag, .hatched .egg-note { opacity: 0; transition: opacity .8s; }
+.hatched .egg-note { opacity: 0; transition: opacity .8s; }
