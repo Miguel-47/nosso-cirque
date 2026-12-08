@@ -137,30 +137,79 @@
     }
   }
 
-  /* the cradle of leaves holding the egg (sized in egg units, never rebuilt) */
+  /* the cradle of leaves holding the egg (sized in egg units, never rebuilt).
+     Each leaf is folded along a curving midrib: the half facing up catches the egg's warm light, the other falls into shade. */
   function buildNest() {
     const mk = (host) => { const s = svgEl('svg', { viewBox: '-210 -60 420 120', 'aria-hidden': 'true' }); $(host).appendChild(s); return s; };
-    const s = mk('.nest'), f = mk('.nest-front');
-    const defs = svgEl('defs', {}, s);
-    grad(defs, 'gn', [[0, '#7FA352'], [.35, '#2F5A33'], [1, '#081109']], 0, 1);
-    grad(defs, 'gn2', [[0, '#B5CF68'], [.3, '#46773E'], [1, '#0A170D']], 0, 1);
-    const rg = svgEl('radialGradient', { id: 'gmoss', cy: '30%' }, defs);
-    [[0, '#2E5230'], [.7, '#132A18'], [1, '#132A18', 0]].forEach(([o, c, a = 1]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg));
-    const g = svgEl('g', {}, s);
-    svgEl('ellipse', { cx: 0, cy: 26, rx: 150, ry: 30, fill: 'url(#gmoss)' }, g);
-    const put = (parent, list) => list.forEach(([x, y, rot, L, curl, fill]) => {
-      const lf = leaf(L, L * .27, curl);
-      const t = `translate(${x} ${y}) rotate(${rot})`;
-      svgEl('path', { d: lf.out, fill, transform: t }, parent);
-      svgEl('path', { d: lf.veins, fill: 'none', stroke: '#D9EC9A', 'stroke-width': .6, opacity: .16, transform: t }, parent);
-      svgEl('path', { d: lf.out, fill: 'none', stroke: '#E9F4B0', 'stroke-width': .7, opacity: .2, transform: t }, parent);
-    });
-    put(g, [[-30, 28, -158, 178, 34, 'url(#gn)'], [30, 28, -22, 178, -34, 'url(#gn)'], [-12, 30, -132, 118, 22, 'url(#gn2)'], [14, 30, -48, 122, -22, 'url(#gn2)']]);
-    g.insertAdjacentHTML('beforeend', '<g transform="translate(150 -20) rotate(-30) scale(.95)"><ellipse cx="0" cy="0" rx="7.5" ry="9" fill="#C8243D"/><path d="M0-9V9" stroke="#3A0610" stroke-width=".9"/><circle cx="-3.6" cy="-2" r="1.6" fill="#1A0A08"/><circle cx="3.4" cy="1" r="1.7" fill="#1A0A08"/><circle cx="-2.8" cy="4.6" r="1.3" fill="#1A0A08"/><circle cx="3" cy="-5" r="1.2" fill="#1A0A08"/><ellipse cx="-2.6" cy="-4.4" rx="2" ry="1.2" fill="#fff" opacity=".45"/><path d="M-4.6-8.4C-3-12 3-12 4.6-8.4Z" fill="#160A08"/><path d="M-2-11-4-14M2-11 4-14" stroke="#160A08" stroke-width=".7"/></g>');
-    // a low lip of leaves in front of the egg, so it sits in the cradle rather than on it
-    const fd = svgEl('defs', {}, f);
-    grad(fd, 'gnf', [[0, '#3F6C3A'], [.5, '#17331D'], [1, '#050D07']], 0, 1);
-    put(svgEl('g', {}, f), [[-6, 44, -176, 132, 14, 'url(#gnf)'], [6, 44, -4, 132, -14, 'url(#gnf)']]);
+    const back = mk('.nest'), front = mk('.nest-front');
+    // open Catmull-Rom curve through points, as cubic segments
+    const curve = (p) => p.slice(1).map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[i], c = q, d = p[Math.min(p.length - 1, i + 2)];
+      return `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (d[0] - b[0]) / 6)} ${f1(c[1] - (d[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; }).join('');
+    const pts = (arr) => arr.map((q) => f1(q[0]) + ' ' + f1(q[1])).join(' ');
+    let gid = 0;
+    // a leaf from (x, y) at angle rot (degrees): length L, half-width W; arch lifts the midrib, curl turns the tip up,
+    // lop makes one side wider than the other, tone darkens leaves that sit nearer the eye
+    function leaf(svg, defs, { x, y, rot, L, W, arch = 10, curl = 12, lop = .12, tone = 0, wave = 0 }) {
+      const r = rot * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), up = cs > 0 ? -1 : 1; // local +y that points up in the world
+      const T = ([u, v]) => [x + u * cs - v * sn, y + u * sn + v * cs];
+      const mid = (t) => { const c = [L * .5, up * arch], e = [L, up * curl], k = 1 - t; return [2 * k * t * c[0] + t * t * e[0], 2 * k * t * c[1] + t * t * e[1]]; };
+      const nrm = (t) => { const a = mid(Math.max(0, t - .01)), b = mid(Math.min(1, t + .01)), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); return [-dy / d, dx / d]; };
+      const width = (t, side) => W * (1 + side * lop) * Math.pow(Math.sin(Math.PI * Math.pow(t, .78)), .85) * (1 + wave * Math.sin(t * 11 + side));
+      const N = 18, rib = [...Array(N + 1)].map((_, i) => mid(i / N));
+      const edge = (side) => rib.map((m, i) => { const t = i / N, n = nrm(t), w = width(t, side); return [m[0] + n[0] * w * side, m[1] + n[1] * w * side]; });
+      const base = T([0, 0]), tip = T(mid(1)), ribW = rib.map(T), ribD = 'M' + f1(base[0]) + ' ' + f1(base[1]) + curve(ribW);
+      for (const side of [-1, 1]) {
+        const e = edge(side).map(T), sideUp = T([0, side])[1] - y < 0, g = 'nl' + gid++; // which half faces the sky
+        const stops = sideUp
+          ? [[0, '#16301C'], [.3, tone ? '#2A4C2C' : '#365F35'], [.65, tone ? '#335A31' : '#47703C'], [1, tone ? '#2E5230' : '#4A6E3E']] // light falls off toward the tip
+          : [[0, '#050E07'], [.45, tone ? '#0C1D10' : '#13291A'], [1, tone ? '#13291A' : '#1B3622']];
+        const lg = svgEl('linearGradient', { id: g, gradientUnits: 'userSpaceOnUse', x1: f1(base[0]), y1: f1(base[1]), x2: f1(tip[0]), y2: f1(tip[1]) }, defs);
+        stops.forEach(([o, c]) => svgEl('stop', { offset: o, 'stop-color': c }, lg));
+        const d = 'M' + f1(e[0][0]) + ' ' + f1(e[0][1]) + curve(e) + curve([...ribW].reverse()) + 'Z';
+        svgEl('path', { d, fill: `url(#${g})` }, svg);
+        svgEl('path', { d, fill: 'url(#nwarm)', opacity: sideUp ? 1 : .45 }, svg); // the egg's glow on the leaf
+        // curved secondary veins, sweeping toward the tip and stopping short of the edge
+        let v = '';
+        for (let i = 2; i < 9; i++) {
+          const t = i / 10, m = mid(t), n = nrm(t), t2 = Math.min(.96, t + .13), m2 = mid(t2), n2 = nrm(t2), w2 = width(t2, side) * .82;
+          const end = [m2[0] + n2[0] * w2 * side, m2[1] + n2[1] * w2 * side], c = [m[0] + n[0] * w2 * .55 * side + (m2[0] - m[0]) * .2, m[1] + n[1] * w2 * .55 * side + (m2[1] - m[1]) * .2];
+          const [A, C, B] = [m, c, end].map(T);
+          v += `M${f1(A[0])} ${f1(A[1])}Q${f1(C[0])} ${f1(C[1])} ${f1(B[0])} ${f1(B[1])}`;
+        }
+        svgEl('path', { d: v, fill: 'none', stroke: sideUp ? '#B9D27A' : '#6F9A58', 'stroke-width': .6, opacity: sideUp ? .2 : .1, 'stroke-linecap': 'round' }, svg);
+        // the edge facing up catches a thin line of light
+        if (sideUp) svgEl('path', { d: 'M' + f1(e[0][0]) + ' ' + f1(e[0][1]) + curve(e), fill: 'none', stroke: '#E4EDB0', 'stroke-width': .7, opacity: .22 }, svg);
+      }
+      // the midrib: a fold, light on its crest
+      svgEl('path', { d: ribD, fill: 'none', stroke: '#0A170D', 'stroke-width': 1.6, opacity: .5 }, svg);
+      svgEl('path', { d: ribD, fill: 'none', stroke: '#D5E596', 'stroke-width': .7, opacity: .32, transform: 'translate(0 -.6)' }, svg);
+      return (t) => { const p = T(mid(t)), q = T(mid(Math.min(1, t + .02))); return [p, Math.atan2(q[1] - p[1], q[0] - p[0]) * 57.3]; };
+    }
+    const warm = (defs) => { const g = svgEl('radialGradient', { id: 'nwarm', gradientUnits: 'userSpaceOnUse', cx: 0, cy: -6, r: 170 }, defs);
+      [[0, '#FFD98E', .42], [.35, '#E8C46C', .16], [1, '#E8C46C', 0]].forEach(([o, c, a]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g)); };
+    // behind the egg: moss in shadow, then a fan of leaves, farthest first
+    const bd = svgEl('defs', {}, back); warm(bd);
+    const rg = svgEl('radialGradient', { id: 'gmoss', cy: '35%' }, bd);
+    [[0, '#25462A'], [.65, '#0F2214'], [1, '#0F2214', 0]].forEach(([o, c, a = 1]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, rg));
+    svgEl('ellipse', { cx: 4, cy: 30, rx: 160, ry: 32, fill: 'url(#gmoss)' }, back);
+    const g = svgEl('g', {}, back);
+    leaf(g, bd, { x: -12, y: 16, rot: -143, L: 150, W: 29, arch: 14, curl: 14, lop: .2, tone: 1 });   // a farther, darker layer, rising behind the egg
+    leaf(g, bd, { x: 14, y: 17, rot: -38, L: 160, W: 30, arch: 12, curl: 18, lop: -.16, tone: 1 });
+    leaf(g, bd, { x: -16, y: 27, rot: -165, L: 176, W: 38, arch: 16, curl: 22, lop: .14, wave: .03 }); // the long sweep to the left
+    const onRight = leaf(g, bd, { x: 18, y: 28, rot: -13, L: 190, W: 41, arch: 18, curl: 30, lop: -.1, wave: .03 }); // the longer sweep to the right
+    // where the egg rests, its weight darkens the leaves
+    const cs = svgEl('radialGradient', { id: 'nrest' }, bd);
+    [[0, '#020603', .7], [.6, '#020603', .3], [1, '#020603', 0]].forEach(([o, c, a]) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, cs));
+    svgEl('ellipse', { cx: 2, cy: 18, rx: 66, ry: 14, fill: 'url(#nrest)' }, g);
+    // the ladybug, walking along the right leaf toward its tip
+    const [lp, la] = onRight(.78);
+    g.insertAdjacentHTML('beforeend', `<g transform="translate(${f1(lp[0])} ${f1(lp[1] - 2)}) rotate(${f1(la + 90)}) scale(.95)"><ellipse cx="0" cy="0" rx="7.5" ry="9" fill="#C8243D"/><path d="M0-9V9" stroke="#3A0610" stroke-width=".9"/><circle cx="-3.6" cy="-2" r="1.6" fill="#1A0A08"/><circle cx="3.4" cy="1" r="1.7" fill="#1A0A08"/><circle cx="-2.8" cy="4.6" r="1.3" fill="#1A0A08"/><circle cx="3" cy="-5" r="1.2" fill="#1A0A08"/><ellipse cx="-2.6" cy="-4.4" rx="2" ry="1.2" fill="#fff" opacity=".45"/><path d="M-4.6-8.4C-3-12 3-12 4.6-8.4Z" fill="#160A08"/><path d="M-2-11-4-14M2-11 4-14" stroke="#160A08" stroke-width=".7"/></g>`);
+    // in front: a low lip of leaves so the egg sits in the cradle rather than on it; deeper in tone, nearer the eye
+    const fd = svgEl('defs', {}, front); warm(fd);
+    const fg = svgEl('g', {}, front);
+    leaf(fg, fd, { x: 6, y: 49, rot: -173, L: 148, W: 28, arch: 11, curl: 18, lop: .1, tone: 1 });
+    leaf(fg, fd, { x: 2, y: 50, rot: -19, L: 104, W: 24, arch: 10, curl: 20, lop: -.12, tone: 1 });
+    leaf(fg, fd, { x: 30, y: 47, rot: -64, L: 44, W: 12, arch: 4, curl: 9, lop: .25 });               // a young leaf unfurling
   }
 
   /* speckles on the shell, like a wild bird's egg, a little gold */
